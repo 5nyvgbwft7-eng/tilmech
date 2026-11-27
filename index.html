@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тилмеч — англис тили</title>
 <meta name="description" content="Тилмеч — англис тилин кыргызча жана орусча үйрөнүү. 300 сабак, A0дон C1ге чейин.">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тилмеч">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#D51F31">
+<meta property="og:title" content="Тилмеч — англис тилин үйрөн">
+<meta property="og:description" content="300 сабак, A0дон C1ге чейин. Кыргызча жана орусча түшүндүрмө.">
+<meta property="og:image" content="https://tilmech.online/icon-512.png">
+<meta property="og:url" content="https://tilmech.online/">
 </head>
 <body>
 <title>Тилмеч</title>
@@ -930,6 +941,8 @@ document.addEventListener('click',e=>{
 function jumpLevel(){const el=$('sec-'+S.level);if(el&&S.level!=='A0')setTimeout(()=>el.scrollIntoView({block:'start'}),50);else scrollTo(0,0);}
 if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}}
 render();
+
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}
 </script>
 
 </body>
