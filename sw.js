@@ -1,5 +1,5 @@
-// Тилмеч — offline support (v3: per-page cache: index.html + arab.html)
-const CACHE = 'tilmech-v3';
+// Тилмеч — offline support (v4: never cache the payment server)
+const CACHE = 'tilmech-v4';
 const CORE = ['/', '/index.html', '/arab.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -11,6 +11,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.hostname.endsWith('onrender.com') || url.pathname.startsWith('/api/')) return; // payment status: always live
   const isPage = req.mode === 'navigate' || (url.origin === location.origin && (url.pathname === '/' || url.pathname.endsWith('.html')));
   if (isPage) {
     // stale-while-revalidate: show the saved app immediately, fetch the new version for next time
