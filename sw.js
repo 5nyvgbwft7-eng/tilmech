@@ -1,6 +1,6 @@
-// Тилмеч — offline support
-const CACHE = 'tilmech-v1';
-const CORE = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+// Тилмеч — offline support (v3: per-page cache: index.html + arab.html)
+const CACHE = 'tilmech-v3';
+const CORE = ['/', '/index.html', '/arab.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -11,13 +11,19 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // pages: network first (to get updates), fall back to cache offline
-  if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put('/index.html', cp)); return r; })
-      .catch(() => caches.match('/index.html')));
+  const isPage = req.mode === 'navigate' || (url.origin === location.origin && (url.pathname === '/' || url.pathname.endsWith('.html')));
+  if (isPage) {
+    // stale-while-revalidate: show the saved app immediately, fetch the new version for next time
+    e.respondWith(caches.open(CACHE).then(async c => {
+      const key = (url.pathname === '/' || url.pathname === '') ? '/index.html' : url.pathname;
+      const hit = await c.match(key);
+      const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r && r.ok && !r.redirected) c.put(key, r.clone()); return r; }).catch(() => null);
+      if (hit) { e.waitUntil(net); return hit; }
+      return (await net) || new Response('Offline', { status: 503 });
+    }));
     return;
   }
-  // everything else (icons, fonts): cache first, then network and store
+  // icons, fonts: cache first, then network and store
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
     if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
     return r;
