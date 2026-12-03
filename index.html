@@ -522,7 +522,7 @@ const PAY_API='https://tilmech-pay.onrender.com';
 async function syncPrem(){try{const r=await fetch(PAY_API+'/api/status?dev='+S.dev,{cache:'no-store'});const j=await r.json();if(j.premUntil&&j.premUntil>(S.premUntil||0)){S.premUntil=j.premUntil;S.lives=5;S.refillAt=null;save();render();closeModal();toast(L().codeOk);return true;}}catch(e){}return false;}
 function pollPrem(n){syncPrem().then(ok=>{if(!ok&&n>0)setTimeout(()=>pollPrem(n-1),4000);});}
 async function goPay(btn){const t=L();const b=btn||$('payGo');const oh=b?b.innerHTML:'';if(b){if(b.disabled)return;b.disabled=true;b.textContent=t.payWait;}
- try{const r=await fetch(PAY_API+'/api/pay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:S.dev,plan,app:'en',lang:S.ui})});const j=await r.json();if(j.url){location.href=j.url;return;}throw 0;}
+ try{const r=await fetch(PAY_API+'/api/pay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:S.dev,plan,app:'en',lang:S.ui})});const j=await r.json();if(j.url){openPay(j.url);if(b){b.disabled=false;b.innerHTML=oh;}return;}throw 0;}
  catch(e){toast(t.payErr);if(b){b.disabled=false;b.innerHTML=oh;}}}
 const isPrem=()=>S.premUntil&&Date.now()<S.premUntil;
 
@@ -1038,6 +1038,7 @@ document.addEventListener('click',e=>{
   case 'saveW':{const i=S.saved.indexOf(v);if(i<0){S.saved.push(v);toast(L().savedT);}else{S.saved.splice(i,1);toast(L().unsavedT);}save();if(run)renderRun(false);else render();break;}
   case 'plan':plan=v;render();break;
   case 'pay':goPay(b);break;
+  case 'payClose':closePayFr();break;
   case 'payGo':goPay();break;
   case 'payCheck':syncPrem().then(ok=>{if(!ok)toast(L().payNo);});break;
   case 'mplan':plan=v;showLives();break;
@@ -1058,6 +1059,10 @@ document.addEventListener('click',e=>{
 function jumpLevel(){const el=$('sec-'+S.level);if(el&&S.level!=='A0')setTimeout(()=>el.scrollIntoView({block:'start'}),50);else scrollTo(0,0);}
 if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}}
 render();
+let payPoll=null;
+function openPay(url){closePayFr(true);const o=document.createElement('div');o.id='payfr';o.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column';o.innerHTML=`<div style="flex:none;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom:1px solid #e6e6e6;background:#fff;color:#111"><button data-a="payClose" aria-label="back" style="border:0;background:#f1f1f1;border-radius:12px;width:42px;height:42px;font-size:28px;line-height:1;color:#111;padding:0 0 3px">‹</button><b style="flex:1;font-size:17px;font-family:inherit">${L().payT}</b><a href="${url}" target="_blank" rel="noopener" style="font-size:22px;text-decoration:none;color:#666;padding:6px 8px">↗</a></div><iframe src="${url}" style="flex:1;width:100%;border:0;background:#fff" allow="payment; clipboard-write"></iframe>`;document.body.appendChild(o);payPoll=setInterval(()=>{syncPrem().then(ok=>{if(ok)closePayFr(true);});},5000);}
+function closePayFr(q){const o=document.getElementById('payfr');if(o)o.remove();if(payPoll){clearInterval(payPoll);payPoll=null;}if(!q)syncPrem();}
+if(window.top!==window&&/paid=1/.test(location.search)){try{window.top.location.href=location.href;}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPrem();});
 try{if(/paid=1/.test(location.search)){history.replaceState(null,'',location.pathname);pollPrem(15);}else syncPrem();}catch(e){}
 
