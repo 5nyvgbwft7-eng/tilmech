@@ -175,6 +175,19 @@ html,body{overflow-x:hidden;max-width:100%}.top{max-width:100vw;box-sizing:borde
 :root[data-theme="dark"]{--bg:#0E1714;--sf:#16231F;--ink:#E7EFEB;--mut:#8FA39C;--line:#26372F;--okbg:#10342A;--nobg:#3B1B18;--pri2:#063A31;color-scheme:dark}
 [data-theme="dark"] body{background:var(--bg);color:var(--ink)}[data-theme="dark"] button,[data-theme="dark"] .seg button{color:var(--ink)}[data-theme="dark"] .btn.primary,[data-theme="dark"] .cert-btn,[data-theme="dark"] .pill.lang{color:#fff}
 [data-theme="dark"] .plan.on{background:#143A32}[data-theme="dark"] .rulecard{background:#2A2414}[data-theme="dark"] .btn.primary:disabled{background:#2A3833;color:#6E807A;box-shadow:0 5px 0 #1E2A26}[data-theme="dark"] .toast{background:#E7EFEB;color:#16302B}[data-theme="dark"] .seg button.on{background:var(--line)}
+:root{--acc-c:var(--pri)}
+.acc-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--surface,var(--sf));border:1.5px solid var(--line);margin:4px 0 10px}
+.acc-av{position:relative;flex:none;width:64px;height:64px;border-radius:50%;background:var(--acc-c);display:grid;place-items:center;color:#fff;font-weight:800;font-size:26px;cursor:pointer}
+.acc-av.g{background:var(--line);color:var(--muted,var(--mut));cursor:default}
+.acc-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.acc-av i{position:absolute;right:-3px;bottom:-3px;width:26px;height:26px;border-radius:50%;background:var(--surface,var(--sf));border:1.5px solid var(--line);display:grid;place-items:center;color:var(--fg,var(--ink))}.acc-av i svg{width:14px;height:14px}
+.acc-i{flex:1;min-width:0}.acc-i b{display:block;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg,var(--ink))}.acc-i small{display:block;font-size:12.5px;color:var(--muted,var(--mut));margin-top:3px;line-height:1.35}
+.acc-out{flex:none;border:0;background:none;color:var(--muted,var(--mut));font:inherit;font-weight:700;font-size:13px;text-decoration:underline;padding:6px}
+.acc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}.acc-btns .btn{width:100%;margin:0}
+.acc-in{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;font-weight:600;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--fg,var(--ink));margin:0 0 10px}
+.acc-in:focus{outline:none;border-color:var(--acc-c)}
+.acc-link{display:block;width:100%;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--acc-c);padding:12px 0 2px}
+.acc-note{font-size:12px;color:var(--muted,var(--mut));text-align:center;line-height:1.45;margin:6px 0 0}
 </style>
 <div id="app"></div><div id="page"></div><div id="run"></div><div id="modal"></div>
 <script>
@@ -369,7 +382,7 @@ function profView(){
  const t=L(),dn=Object.keys(S.done).length,lk=S.ui==='ru'?'ru':'ky';
  const seg=(a,opts,cur,vals)=>`<div class="seg">${opts.map((o,i)=>`<button class="${cur===vals[i]?'on':''}" data-a="${a}" data-v="${vals[i]}">${o}</button>`).join('')}</div>`;
  const certs=SECS.map((sc,k)=>{const arr=secLessons(k),d=arr.filter(l=>S.done[l.n]).length,tot=arr.length,ok=d>=tot;return `<div class="cert-row ${ok?'':'lock'}" style="--c:${sc.c}"><span class="cl ar">${sc.ar}</span><div class="grow"><b>${tr(sc)}</b><div class="note" style="font-size:12px;margin:0">${d} / ${tot} ${t.topicsOf}</div><div class="pbar"><i style="width:${Math.max(3,d/tot*100)}%"></i></div></div><button class="cert-btn" data-a="cert" data-v="${k}">${ok?(S.certs[k]?t.certOpen:t.certGet):I.lock}</button></div>`;}).join('');
- return `<h1 class="pt">${t.tabs[3]}</h1>
+ return `<h1 class="pt">${t.tabs[3]}</h1>${accCard()}
  <div class="statgrid"><div class="sbox"><div class="v g">${S.streak||0}</div><div class="k">${t.days}</div></div><div class="sbox"><div class="v g">${S.xp||0}</div><div class="k">${t.xpK}</div></div><div class="sbox"><div class="v">${dn}</div><div class="k">${t.lessonsK}</div></div></div>
  <div class="sharecard"><div><b>${t.shareT}</b><small>${S.ui==='ru'?'Пригласите друзей учить арабский вместе':'Досторуңузду араб тилин бирге үйрөнүүгө чакырыңыз'}</small></div><button class="btn primary" data-a="shareApp">${I.share}${t.shrBtn}</button></div>
  <div class="sec-h">${t.certT}</div><div class="card"><p class="note" style="margin:0 0 6px;font-size:13px">${t.certIntro}</p>${certs}<button class="lrow" data-a="certSample"><span class="ico g">${I.star}</span><span class="gr">${t.certSample}</span>${I.chev}</button></div>
@@ -628,6 +641,56 @@ let payPoll=null;
 function openPay(url){closePayFr(true);const o=document.createElement('div');o.id='payfr';o.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column';o.innerHTML=`<div style="flex:none;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom:1px solid #e6e6e6;background:#fff;color:#111"><button data-a="payClose" aria-label="back" style="border:0;background:#f1f1f1;border-radius:12px;width:42px;height:42px;font-size:28px;line-height:1;color:#111;padding:0 0 3px">‹</button><b style="flex:1;font-size:17px;font-family:inherit">${L().payT}</b><a href="${url}" target="_blank" rel="noopener" style="font-size:22px;text-decoration:none;color:#666;padding:6px 8px">↗</a></div><iframe src="${url}" style="flex:1;width:100%;border:0;background:#fff" allow="payment; clipboard-write"></iframe>`;document.body.appendChild(o);payPoll=setInterval(()=>{syncPrem().then(ok=>{if(ok)closePayFr(true);});},5000);}
 function closePayFr(q){const o=document.getElementById('payfr');if(o)o.remove();if(payPoll){clearInterval(payPoll);payPoll=null;}if(!q)syncPrem();}
 if(window.top!==window&&/paid=1/.test(location.search)){try{window.top.location.href=location.href;}catch(e){}}
+/* ---------- account: name + password (keeps lessons & premium) ---------- */
+const ACC_APP='ar',ACC_BTN='btn primary block',ACC_BTN2='btn ghost block',ACCK='tm-acc';
+let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null');}catch(e){}
+const AT={ky:{accT:'Аккаунт',accNote:'Аккаунт сабактарыңыз жана Премиум сакталышы үчүн керек. Телефон алмашсаңыз же Safari тазаланса да, атыңыз менен сырсөзүңүздү жазып, токтогон жериңизден улантасыз.',accName:'Атыңыз (логин)',accPw:'Сырсөз (кеминде 4 белги)',accPw2:'Сырсөздү кайталаңыз',accSave:'Сактоо',accHave:'Аккаунтуңуз барбы? Кирүү',accNew:'Аккаунт жокпу? Түзүү',accIn:'Кирүү',accReg:'Аккаунт түзүү',accOut:'Чыгуу',accErrName:'Атыңызды жазыңыз (2–30 тамга)',accErrPw:'Сырсөз кеминде 4 белги болсун',accErrPw2:'Сырсөздөр дал келбейт',accTaken:'Бул ат бош эмес. Башка ат жазыңыз, мисалы: Айбек2',accBad:'Ат же сырсөз туура эмес',accWait:'Аракет көп болду. 1 мүнөттөн кийин кайталаңыз',accNet:'Интернет байланышын текшериңиз',accOk:'Аккаунт сакталды',accGuest:'Конок',accGuestNote:'Сабактарыңыз сакталышы үчүн аккаунт түзүңүз',accForgot:'Сырсөздү унутсаңыз, WhatsApp аркылуу жазыңыз: +996 704 414 212',accSaved:'Сабактарыңыз жана Премиум ушул аккаунтта сакталат',accPhotoT:'Сүрөттү алмаштыруу үчүн басыңыз'},
+ru:{accT:'Аккаунт',accNote:'Аккаунт нужен, чтобы ваши уроки и Премиум сохранялись. Если смените телефон или очистите Safari — введите имя и пароль и продолжите с того же места.',accName:'Ваше имя (логин)',accPw:'Пароль (минимум 4 символа)',accPw2:'Повторите пароль',accSave:'Сохранить',accHave:'Уже есть аккаунт? Войти',accNew:'Нет аккаунта? Создать',accIn:'Войти',accReg:'Создать аккаунт',accOut:'Выйти',accErrName:'Введите имя (2–30 букв)',accErrPw:'Пароль — минимум 4 символа',accErrPw2:'Пароли не совпадают',accTaken:'Это имя занято. Напишите другое, например: Айбек2',accBad:'Неверное имя или пароль',accWait:'Слишком много попыток. Повторите через минуту',accNet:'Проверьте подключение к интернету',accOk:'Аккаунт сохранён',accGuest:'Гость',accGuestNote:'Создайте аккаунт, чтобы ваши уроки сохранялись',accForgot:'Забыли пароль? Напишите в WhatsApp: +996 704 414 212',accSaved:'Ваши уроки и Премиум сохраняются в этом аккаунте',accPhotoT:'Нажмите, чтобы сменить фото'}};
+const AL=()=>AT[S.ui==='ru'?'ru':'ky'];
+const ACC_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function accSet(a){ACC=a;try{a?localStorage.setItem(ACCK,JSON.stringify(a)):localStorage.removeItem(ACCK);}catch(e){}}
+async function accApi(path,body){const r=await fetch(PAY_API+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'net');e.code=j.error||'net';throw e;}return j;}
+let accThen=null;
+function accModal(mode,then){if(then!==undefined)accThen=then;const t=AL(),reg=mode==='reg';
+ modal(`<div class="m-head"><h2>${reg?t.accReg:t.accIn}</h2><button class="x" data-a="mclose" aria-label="close">${I.x}</button></div>
+ <input id="accN" class="acc-in" autocomplete="username" autocapitalize="words" maxlength="30" placeholder="${t.accName}">
+ <input id="accP" class="acc-in" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="${t.accPw}">
+ ${reg?`<input id="accP2" class="acc-in" type="password" autocomplete="new-password" placeholder="${t.accPw2}">`:''}
+ <button class="${ACC_BTN}" data-a="accGo" data-v="${mode}">${reg?t.accSave:t.accIn}</button>
+ <button class="acc-link" data-a="accSw" data-v="${reg?'login':'reg'}">${reg?t.accHave:t.accNew}</button>
+ <p class="acc-note">${t.accNote}${reg?'':'<br><br>'+t.accForgot}</p>`);
+ setTimeout(()=>{const i=document.getElementById('accN');if(i)i.focus();},80);}
+async function accGo(mode,btn){const t=AL(),g=id=>(document.getElementById(id)||{}).value||'';
+ const n=g('accN').trim().replace(/\s+/g,' '),p=g('accP');
+ if(n.length<2)return toast(t.accErrName);if(p.length<4)return toast(t.accErrPw);if(mode==='reg'&&p!==g('accP2'))return toast(t.accErrPw2);
+ btn.disabled=true;
+ try{const j=await accApi(mode==='reg'?'/api/register':'/api/login',{name:n,pw:p,dev:S.dev});
+  accSet({name:j.name,token:j.token,photo:j.photo||null});accMerge(j);closeModal();toast(t.accOk);render();
+  const f=accThen;accThen=null;if(f)f();
+ }catch(e){btn.disabled=false;toast({taken:t.accTaken,bad:t.accBad,wait:t.accWait,name:t.accErrName,pw:t.accErrPw}[e.code]||t.accNet);}}
+function accMerge(j){if(j.premUntil&&j.premUntil>(S.premUntil||0))S.premUntil=j.premUntil;
+ const p=j.prog&&j.prog[ACC_APP],cnt=o=>Object.keys((o&&o.done)||{}).length;
+ if(p&&cnt(p)>cnt(S)){const keep={dev:S.dev,ui:S.ui,premUntil:S.premUntil};Object.assign(S,p,keep);}
+ save();}
+let accT=null;
+function accPush(now){if(!ACC)return;clearTimeout(accT);accT=setTimeout(()=>{accApi('/api/sync',{token:ACC.token,app:ACC_APP,prog:S,dev:S.dev}).then(j=>{if(j.premUntil>(S.premUntil||0)){S.premUntil=j.premUntil;_accSave();render();}}).catch(e=>{if(e.code==='auth'){accSet(null);render();}});},now?10:1500);}
+const _accSave=save;save=function(){_accSave();accPush();};
+function accCard(){const t=AL();
+ const av=ACC&&ACC.photo?`<img src="${ACC.photo}" alt="">`:`<span>${ACC?esc(ACC.name.charAt(0).toUpperCase()):'?'}</span>`;
+ return `<div class="acc-card">${ACC?`<label class="acc-av" title="${t.accPhotoT}">${av}<input type="file" accept="image/*" id="accFile" hidden><i>${ACC_CAM}</i></label>`:`<div class="acc-av g">${av}</div>`}<div class="acc-i"><b>${ACC?esc(ACC.name):t.accGuest}</b><small>${ACC?t.accSaved:t.accGuestNote}</small></div>${ACC?`<button class="acc-out" data-a="accOut">${t.accOut}</button>`:''}</div>
+ ${ACC?'':`<div class="acc-btns"><button class="${ACC_BTN}" data-a="accOpen" data-v="reg">${t.accReg}</button><button class="${ACC_BTN2}" data-a="accOpen" data-v="login">${t.accIn}</button></div><p class="acc-note" style="margin:-4px 0 12px">${t.accNote}</p>`}`;}
+function accPhoto(f){if(!f||!ACC)return;const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const s=200,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+  x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);
+  ACC.photo=d;accSet(ACC);render();accApi('/api/sync',{token:ACC.token,photo:d,dev:S.dev}).catch(()=>toast(AL().accNet));};
+ im.onerror=()=>URL.revokeObjectURL(u);im.src=u;}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='accFile')accPhoto(e.target.files[0]);});
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+ if(a==='pay'&&!ACC){e.stopPropagation();e.preventDefault();accModal('reg',()=>goPay(el));return;}
+ if(!/^acc/.test(a))return;e.stopPropagation();e.preventDefault();
+ if(a==='accOpen')accModal(v,null);else if(a==='accSw')accModal(v);else if(a==='accGo')accGo(v,el);
+ else if(a==='accOut'){accApi('/api/logout',{token:ACC.token,dev:S.dev}).catch(()=>{});accSet(null);render();}},true);
+if(ACC)accApi('/api/me?token='+encodeURIComponent(ACC.token)+'&t='+Date.now()).then(j=>{ACC.photo=j.photo||null;accSet(ACC);accMerge(j);render();accPush(true);}).catch(e=>{if(e.code==='auth'){accSet(null);render();}});
 window.addEventListener('pageshow',e=>{if(e.persisted){render();syncPrem();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPrem();});
 try{if(/paid=1/.test(location.search)){history.replaceState(null,'',location.pathname);pollPrem(15);}else syncPrem();}catch(e){}
