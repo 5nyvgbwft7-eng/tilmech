@@ -522,7 +522,7 @@ const PAY_API='https://tilmech-pay.onrender.com';
 async function syncPrem(){try{const r=await fetch(PAY_API+'/api/status?dev='+S.dev,{cache:'no-store'});const j=await r.json();if(j.premUntil&&j.premUntil>(S.premUntil||0)){S.premUntil=j.premUntil;S.lives=5;S.refillAt=null;save();render();closeModal();toast(L().codeOk);return true;}}catch(e){}return false;}
 function pollPrem(n){syncPrem().then(ok=>{if(!ok&&n>0)setTimeout(()=>pollPrem(n-1),4000);});}
 async function goPay(btn){const t=L();const b=btn||$('payGo');const oh=b?b.innerHTML:'';if(b){if(b.disabled)return;b.disabled=true;b.textContent=t.payWait;}
- try{const r=await fetch(PAY_API+'/api/pay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:S.dev,plan,app:'en',lang:S.ui})});const j=await r.json();if(j.url){openPay(j.url);if(b){b.disabled=false;b.innerHTML=oh;}return;}throw 0;}
+ try{const r=await fetch(PAY_API+'/api/pay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:S.dev,plan,app:'en',lang:S.ui})});const j=await r.json();if(j.url){location.href=j.url;return;}throw 0;}
  catch(e){toast(t.payErr);if(b){b.disabled=false;b.innerHTML=oh;}}}
 const isPrem=()=>S.premUntil&&Date.now()<S.premUntil;
 
