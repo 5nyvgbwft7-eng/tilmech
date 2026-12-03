@@ -521,9 +521,9 @@ function checkCode(code){const c=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
 const PAY_API='https://tilmech-pay.onrender.com';
 async function syncPrem(){try{const r=await fetch(PAY_API+'/api/status?dev='+S.dev,{cache:'no-store'});const j=await r.json();if(j.premUntil&&j.premUntil>(S.premUntil||0)){S.premUntil=j.premUntil;S.lives=5;S.refillAt=null;save();render();closeModal();toast(L().codeOk);return true;}}catch(e){}return false;}
 function pollPrem(n){syncPrem().then(ok=>{if(!ok&&n>0)setTimeout(()=>pollPrem(n-1),4000);});}
-async function goPay(){const t=L();const b=$('payGo');if(b){b.disabled=true;b.textContent=t.payWait;}
+async function goPay(btn){const t=L();const b=btn||$('payGo');const oh=b?b.innerHTML:'';if(b){if(b.disabled)return;b.disabled=true;b.textContent=t.payWait;}
  try{const r=await fetch(PAY_API+'/api/pay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:S.dev,plan,app:'en',lang:S.ui})});const j=await r.json();if(j.url){location.href=j.url;return;}throw 0;}
- catch(e){toast(t.payErr);if(b){b.disabled=false;b.textContent=t.payGo;}}}
+ catch(e){toast(t.payErr);if(b){b.disabled=false;b.innerHTML=oh;}}}
 const isPrem=()=>S.premUntil&&Date.now()<S.premUntil;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -595,7 +595,7 @@ function vLessons(){
  const t=L(),u=S.ui;
  let h='';
  const dlOn=!S.hideDl&&!standalone();
- if(dlOn)h+=`<div class="dl">${TUNDUK}<div class="t">${t.dlT}<small>${t.dlS}</small></div><div class="dlb"><button class="btn btn-gold btn-sm" data-a="dl">${I.down}${t.dlBtn}</button><a class="btn btn-sm arbtn" href="arab.html">🇸🇦 ${t.courseAr}</a></div></div>`;
+ if(dlOn)h+=`<div class="dl">${TUNDUK}<div class="t">${t.dlT}</div><div class="dlb"><button class="btn btn-gold btn-sm" data-a="dl">${I.down}${t.dlBtn}</button><a class="btn btn-sm arbtn" href="arab.html">🇸🇦 ${t.courseAr}</a></div></div>`;
  if(!dlOn)h+=`<div class="csw"><button class="on"><span>🇬🇧</span>${t.courseEn}</button><a href="arab.html"><span>🇸🇦</span>${t.courseAr}</a></div>`;
  if(S.course==='ar'){
   h+=`<div class="card note">${t.arHero}. ${t.arSoon}.</div><div class="list">${AR.map((a,i)=>`<button class="lesson ${i?'locked':'open'}" data-a="soon"><div class="ring"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="21" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="4"/></svg><span style="position:relative">${i?I.lock:i+1}</span></div><div class="txt"><div class="t1">${esc(a[u==='ru'?1:0])}</div><div class="t2">${t.soon}</div></div></button>`).join('')}</div>`;
@@ -1037,7 +1037,7 @@ document.addEventListener('click',e=>{
   case 'mR':matchTap('R',+v);break;
   case 'saveW':{const i=S.saved.indexOf(v);if(i<0){S.saved.push(v);toast(L().savedT);}else{S.saved.splice(i,1);toast(L().unsavedT);}save();if(run)renderRun(false);else render();break;}
   case 'plan':plan=v;render();break;
-  case 'pay':showPay();break;
+  case 'pay':goPay(b);break;
   case 'payGo':goPay();break;
   case 'payCheck':syncPrem().then(ok=>{if(!ok)toast(L().payNo);});break;
   case 'mplan':plan=v;showLives();break;
@@ -1058,6 +1058,7 @@ document.addEventListener('click',e=>{
 function jumpLevel(){const el=$('sec-'+S.level);if(el&&S.level!=='A0')setTimeout(()=>el.scrollIntoView({block:'start'}),50);else scrollTo(0,0);}
 if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}}
 render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPrem();});
 try{if(/paid=1/.test(location.search)){history.replaceState(null,'',location.pathname);pollPrem(15);}else syncPrem();}catch(e){}
 
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}
