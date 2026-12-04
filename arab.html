@@ -188,6 +188,25 @@ html,body{overflow-x:hidden;max-width:100%}.top{max-width:100vw;box-sizing:borde
 .acc-in:focus{outline:none;border-color:var(--acc-c)}
 .acc-link{display:block;width:100%;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--acc-c);padding:12px 0 2px}
 .acc-note{font-size:12px;color:var(--muted,var(--mut));text-align:center;line-height:1.45;margin:6px 0 0}
+
+.rbody .opts{margin-top:auto;padding-top:18px;width:100%;max-width:420px;margin-left:auto;margin-right:auto}
+.rbody .opt{font-size:19px;padding:17px 10px;border-radius:18px}
+.rbody .opt.ar{font-size:32px;padding:8px 6px;line-height:1.55}
+.rbody .pic{width:min(62vw,240px);height:min(62vw,240px);font-size:min(30vw,112px);border-radius:28px;margin:14px auto 10px}
+@media (max-height:700px){.rbody .pic{width:150px;height:150px;font-size:72px}}
+
+.inst2{flex-wrap:wrap;padding:14px}.inst2 .it b{font-size:18px}.inst2 .it small{display:block;font-size:12.5px;font-weight:600}
+.dlbig{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;border-radius:14px;border:0;background:#0B0B0F;color:#fff;font:inherit;box-shadow:0 4px 0 rgba(0,0,0,.3);cursor:pointer}
+.dlbig.w{background:#fff;color:#111}
+.dlbig svg{width:26px;height:26px;flex:none}
+.dlbig span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
+.dlbig small{font-size:11px;opacity:.75;font-weight:600}
+.dlbig b{font-size:19px;font-weight:800}
+[data-theme="dark"] .dlbig{background:#fff;color:#111}
+
+.inst3{padding:12px 14px;gap:12px}.inst3 .ii{width:52px;height:52px;flex:none}.inst3 .it b{font-size:17px;font-weight:800}.inst3 .it small{display:block;font-size:13px;font-weight:600;margin-top:3px}
+.pbtn{flex:none;border:0;border-radius:22px;padding:11px 20px;font:inherit;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:8px;background:#C9971C;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer}
+.pbtn svg{width:18px;height:18px}
 </style>
 <div id="app"></div><div id="page"></div><div id="run"></div><div id="modal"></div>
 <script>
@@ -358,9 +377,10 @@ function homeView(){
  const offs=[0,38,58,38,0,-38,-58,-38];
  const path=arr.map((l,i)=>{const open=isOpen(l),d=S.done[l.n],cur=nx===l;const st=d?'done':open?'open':'lock';
   return `<div class="node-row" style="--x:${offs[i%8]}px"><button class="node ${st} ${cur?'cur':''}" style="--c:${sec.c}" data-a="${open?'topic':'lockMsg'}" data-v="${l.n}">${d?I.check:open?`<span>${i+1}</span>`:I.lock}${cur?`<em class="go">${t.start}</em>`:''}</button><div class="nlab ${st}">${arw(tr(l.t))}${!d&&open&&pdone(l.n)?`<small class="pp">${pdone(l.n)}/7</small>`:''}${d?`<span class="stars">${I.star.repeat(d)}</span>`:''}</div></div>`;}).join('');
- const inst=(!S.hideInst&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))?`<div class="inst"><div class="ii">${LOGO}</div><div class="it"><b>${t.instT}</b></div><div class="dlb"><button class="btn primary sm" data-a="inst">${t.instB}</button><a class="btn sm enbtn" href="./">🇬🇧 ${t.courseEn}</a></div><button class="ix" data-a="instX">${I.x}</button></div>`:'';
+ const DLI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>';
+ const inst=!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?`<div class="inst inst3"><div class="ii">${LOGO}</div><div class="it"><b>Тилмеч</b><small>Скачать приложение</small></div><button class="pbtn" data-a="inst">${DLI}Скачать</button></div>`:'';
  const csw=`<div class="csw"><a href="./"><span>🇬🇧</span>${t.courseEn}</a><button class="on"><span>🇸🇦</span>${t.courseAr}</button></div>`;
- return inst+(inst?'':csw)+tabs+head+`<div class="path">${path}</div>`;
+ return inst+csw+tabs+head+`<div class="path">${path}</div>`;
 }
 function dictView(){
  const t=L();const seen=[];LESSONS.forEach(l=>{if(S.done[l.n]&&(l.kind==='words'||l.kind==='sent'))l.items.forEach(w=>seen.push(w));});
@@ -644,21 +664,21 @@ if(window.top!==window&&/paid=1/.test(location.search)){try{window.top.location.
 /* ---------- account: name + password (keeps lessons & premium) ---------- */
 const ACC_APP='ar',ACC_BTN='btn primary block',ACC_BTN2='btn ghost block',ACCK='tm-acc';
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null');}catch(e){}
-const AT={ky:{accT:'Аккаунт',accNote:'Аккаунт сабактарыңыз жана Премиум сакталышы үчүн керек. Телефон алмашсаңыз же Safari тазаланса да, атыңыз менен сырсөзүңүздү жазып, токтогон жериңизден улантасыз.',accName:'Атыңыз (логин)',accPw:'Сырсөз (кеминде 4 белги)',accPw2:'Сырсөздү кайталаңыз',accSave:'Сактоо',accHave:'Аккаунтуңуз барбы? Кирүү',accNew:'Аккаунт жокпу? Түзүү',accIn:'Кирүү',accReg:'Аккаунт түзүү',accOut:'Чыгуу',accErrName:'Атыңызды жазыңыз (2–30 тамга)',accErrPw:'Сырсөз кеминде 4 белги болсун',accErrPw2:'Сырсөздөр дал келбейт',accTaken:'Бул ат бош эмес. Башка ат жазыңыз, мисалы: Айбек2',accBad:'Ат же сырсөз туура эмес',accWait:'Аракет көп болду. 1 мүнөттөн кийин кайталаңыз',accNet:'Интернет байланышын текшериңиз',accOk:'Аккаунт сакталды',accGuest:'Конок',accGuestNote:'Сабактарыңыз сакталышы үчүн аккаунт түзүңүз',accForgot:'Сырсөздү унутсаңыз, WhatsApp аркылуу жазыңыз: +996 704 414 212',accSaved:'Сабактарыңыз жана Премиум ушул аккаунтта сакталат',accPhotoT:'Сүрөттү алмаштыруу үчүн басыңыз'},
-ru:{accT:'Аккаунт',accNote:'Аккаунт нужен, чтобы ваши уроки и Премиум сохранялись. Если смените телефон или очистите Safari — введите имя и пароль и продолжите с того же места.',accName:'Ваше имя (логин)',accPw:'Пароль (минимум 4 символа)',accPw2:'Повторите пароль',accSave:'Сохранить',accHave:'Уже есть аккаунт? Войти',accNew:'Нет аккаунта? Создать',accIn:'Войти',accReg:'Создать аккаунт',accOut:'Выйти',accErrName:'Введите имя (2–30 букв)',accErrPw:'Пароль — минимум 4 символа',accErrPw2:'Пароли не совпадают',accTaken:'Это имя занято. Напишите другое, например: Айбек2',accBad:'Неверное имя или пароль',accWait:'Слишком много попыток. Повторите через минуту',accNet:'Проверьте подключение к интернету',accOk:'Аккаунт сохранён',accGuest:'Гость',accGuestNote:'Создайте аккаунт, чтобы ваши уроки сохранялись',accForgot:'Забыли пароль? Напишите в WhatsApp: +996 704 414 212',accSaved:'Ваши уроки и Премиум сохраняются в этом аккаунте',accPhotoT:'Нажмите, чтобы сменить фото'}};
+const AT={ky:{accT:'Аккаунт',accNote:'Аккаунт сабактарыңыз жана Премиум сакталышы үчүн керек. Телефон алмашсаңыз же Safari тазаланса да, атыңыз менен сырсөзүңүздү жазып, токтогон жериңизден улантасыз.',accName:'Атыңыз (логин)',accPw:'Сырсөз (кеминде 4 белги)',accPw2:'Сырсөздү кайталаңыз',accSave:'Сактоо',accHave:'Аккаунтуңуз барбы? Кирүү',accNew:'Аккаунт жокпу? Түзүү',accIn:'Кирүү',accReg:'Аккаунт түзүү',accOut:'Чыгуу',accErrName:'Атыңызды жазыңыз (2–30 тамга)',accErrPw:'Сырсөз кеминде 4 белги болсун',accErrPw2:'Сырсөздөр дал келбейт',accTaken:'Бул ат бош эмес. Башка ат жазыңыз, мисалы: Айбек2',accBad:'Ат же сырсөз туура эмес',accWait:'Аракет көп болду. 1 мүнөттөн кийин кайталаңыз',accNet:'Интернет байланышын текшериңиз',accOk:'Аккаунт сакталды',accGuest:'Конок',accGuestNote:'Сабактарыңыз сакталышы үчүн аккаунт түзүңүз',accAfterT:'Премиум иштеди! 🎉',accAfterNote:'Эми атыңыз менен сырсөз коюңуз. Ошондо Премиум жана сабактарыңыз сакталат: телефон алмашсаңыз же Safari тазаланса да жоголбойт.',accLater:'Кийинчерээк',accForgot:'Сырсөздү унутсаңыз, WhatsApp аркылуу жазыңыз: +996 704 414 212',accSaved:'Сабактарыңыз жана Премиум ушул аккаунтта сакталат',accPhotoT:'Сүрөттү алмаштыруу үчүн басыңыз'},
+ru:{accT:'Аккаунт',accNote:'Аккаунт нужен, чтобы ваши уроки и Премиум сохранялись. Если смените телефон или очистите Safari — введите имя и пароль и продолжите с того же места.',accName:'Ваше имя (логин)',accPw:'Пароль (минимум 4 символа)',accPw2:'Повторите пароль',accSave:'Сохранить',accHave:'Уже есть аккаунт? Войти',accNew:'Нет аккаунта? Создать',accIn:'Войти',accReg:'Создать аккаунт',accOut:'Выйти',accErrName:'Введите имя (2–30 букв)',accErrPw:'Пароль — минимум 4 символа',accErrPw2:'Пароли не совпадают',accTaken:'Это имя занято. Напишите другое, например: Айбек2',accBad:'Неверное имя или пароль',accWait:'Слишком много попыток. Повторите через минуту',accNet:'Проверьте подключение к интернету',accOk:'Аккаунт сохранён',accGuest:'Гость',accGuestNote:'Создайте аккаунт, чтобы ваши уроки сохранялись',accAfterT:'Премиум активирован! 🎉',accAfterNote:'Теперь придумайте имя и пароль. Так Премиум и ваши уроки сохранятся, даже если смените телефон или очистите Safari.',accLater:'Позже',accForgot:'Забыли пароль? Напишите в WhatsApp: +996 704 414 212',accSaved:'Ваши уроки и Премиум сохраняются в этом аккаунте',accPhotoT:'Нажмите, чтобы сменить фото'}};
 const AL=()=>AT[S.ui==='ru'?'ru':'ky'];
 const ACC_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function accSet(a){ACC=a;try{a?localStorage.setItem(ACCK,JSON.stringify(a)):localStorage.removeItem(ACCK);}catch(e){}}
 async function accApi(path,body){const r=await fetch(PAY_API+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'net');e.code=j.error||'net';throw e;}return j;}
 let accThen=null;
-function accModal(mode,then){if(then!==undefined)accThen=then;const t=AL(),reg=mode==='reg';
- modal(`<div class="m-head"><h2>${reg?t.accReg:t.accIn}</h2><button class="x" data-a="mclose" aria-label="close">${I.x}</button></div>
+function accModal(mode,then,after){if(then!==undefined)accThen=then;const t=AL(),reg=mode==='reg';
+ modal(`<div class="m-head"><h2>${after?t.accAfterT:reg?t.accReg:t.accIn}</h2><button class="x" data-a="mclose" aria-label="close">${I.x}</button></div>
  <input id="accN" class="acc-in" autocomplete="username" autocapitalize="words" maxlength="30" placeholder="${t.accName}">
  <input id="accP" class="acc-in" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="${t.accPw}">
  ${reg?`<input id="accP2" class="acc-in" type="password" autocomplete="new-password" placeholder="${t.accPw2}">`:''}
  <button class="${ACC_BTN}" data-a="accGo" data-v="${mode}">${reg?t.accSave:t.accIn}</button>
  <button class="acc-link" data-a="accSw" data-v="${reg?'login':'reg'}">${reg?t.accHave:t.accNew}</button>
- <p class="acc-note">${t.accNote}${reg?'':'<br><br>'+t.accForgot}</p>`);
+ <p class="acc-note">${after?t.accAfterNote:t.accNote}${reg?'':'<br><br>'+t.accForgot}</p>${after?`<button class="acc-link" data-a="mclose" style="color:var(--muted,var(--mut));font-size:14px">${t.accLater}</button>`:''}`);
  setTimeout(()=>{const i=document.getElementById('accN');if(i)i.focus();},80);}
 async function accGo(mode,btn){const t=AL(),g=id=>(document.getElementById(id)||{}).value||'';
  const n=g('accN').trim().replace(/\s+/g,' '),p=g('accP');
@@ -675,6 +695,7 @@ function accMerge(j){if(j.premUntil&&j.premUntil>(S.premUntil||0))S.premUntil=j.
 let accT=null;
 function accPush(now){if(!ACC)return;clearTimeout(accT);accT=setTimeout(()=>{accApi('/api/sync',{token:ACC.token,app:ACC_APP,prog:S,dev:S.dev}).then(j=>{if(j.premUntil>(S.premUntil||0)){S.premUntil=j.premUntil;_accSave();render();}}).catch(e=>{if(e.code==='auth'){accSet(null);render();}});},now?10:1500);}
 const _accSave=save;save=function(){_accSave();accPush();};
+const _accSync=syncPrem;syncPrem=async function(){const b0=S.premUntil||0;const r=await _accSync.apply(this,arguments);if(!ACC&&(S.premUntil||0)>b0&&S.premUntil>Date.now())setTimeout(()=>{if(!ACC)accModal('reg',null,true);},1200);return r;};
 function accCard(){const t=AL();
  const av=ACC&&ACC.photo?`<img src="${ACC.photo}" alt="">`:`<span>${ACC?esc(ACC.name.charAt(0).toUpperCase()):'?'}</span>`;
  return `<div class="acc-card">${ACC?`<label class="acc-av" title="${t.accPhotoT}">${av}<input type="file" accept="image/*" id="accFile" hidden><i>${ACC_CAM}</i></label>`:`<div class="acc-av g">${av}</div>`}<div class="acc-i"><b>${ACC?esc(ACC.name):t.accGuest}</b><small>${ACC?t.accSaved:t.accGuestNote}</small></div>${ACC?`<button class="acc-out" data-a="accOut">${t.accOut}</button>`:''}</div>
@@ -686,7 +707,6 @@ function accPhoto(f){if(!f||!ACC)return;const u=URL.createObjectURL(f),im=new Im
  im.onerror=()=>URL.revokeObjectURL(u);im.src=u;}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='accFile')accPhoto(e.target.files[0]);});
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
- if(a==='pay'&&!ACC){e.stopPropagation();e.preventDefault();accModal('reg',()=>goPay(el));return;}
  if(!/^acc/.test(a))return;e.stopPropagation();e.preventDefault();
  if(a==='accOpen')accModal(v,null);else if(a==='accSw')accModal(v);else if(a==='accGo')accGo(v,el);
  else if(a==='accOut'){accApi('/api/logout',{token:ACC.token,dev:S.dev}).catch(()=>{});accSet(null);render();}},true);
