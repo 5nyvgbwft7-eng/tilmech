@@ -619,14 +619,14 @@ document.addEventListener('click',e=>{
   case 'say':say(v);break;
   case 'saveW':{const i=S.saved.indexOf(v);if(i>=0){S.saved.splice(i,1);toast(L().unsaved);}else{S.saved.push(v);toast(L().saved);}save();if(run)renderRun();else{render();renderPage();}break;}
   case 'quit':closeRun();break;
-  case 'sel':if(run.state!=='ask')break;run.sel=+v;{const e2=cur();if(e2.show==='ar')say(e2.o[+v]);}renderRun();break;
+  case 'sel':if(run.state!=='ask')break;run.sel=+v;renderRun();break;
   case 'checkQ':{const e2=cur();let ok=false;if(e2.t==='build')ok=run.built.map(i=>e2.tiles[i].c).join(' ')===e2.toks.join(' ');else if(e2.t==='spell')ok=run.built.map(i=>e2.tiles[i].c).join('')===e2.ans;else ok=e2.o[run.sel]===e2.a;answer(ok);break;}
   case 'nextQ':nextQ();break;
-  case 'tile':{if(run.state!=='ask')break;const i=+v;if(!run.built.includes(i)){run.built.push(i);const e2=cur();if(e2.t==='build')say(e2.tiles[i].c);}renderRun();break;}
+  case 'tile':{if(run.state!=='ask')break;const i=+v;if(!run.built.includes(i)){run.built.push(i);}renderRun();break;}
   case 'untile':{if(run.state!=='ask')break;run.built=run.built.filter(x=>x!==+v);renderRun();break;}
   case 'undo':run.built.pop();renderRun();break;
-  case 'mL':case 'mR':{const mp=run.mp,i=+v;if(run.mdone.includes(i))break;if(a==='mL'){mp.sl=i;say(cur().pairs[i][0]);}else mp.sr=i;
-   if(mp.sl!=null&&mp.sr!=null){if(mp.sl===mp.sr){run.mdone.push(i);sfx(true);mp.sl=mp.sr=null;if(run.mdone.length===cur().pairs.length){run.state='ok';}}else{const was=[mp.sl,mp.sr];mp.sl=mp.sr=null;run.mist++;loseLife();sfx(false);toast(L().bad);if(!isPremF()&&S.lives<=0){closeRun();showLives();break;}}}
+  case 'mL':case 'mR':{const mp=run.mp,i=+v;if(run.mdone.includes(i))break;if(a==='mL'){mp.sl=i;}else mp.sr=i;
+   if(mp.sl!=null&&mp.sr!=null){if(mp.sl===mp.sr){run.mdone.push(i);sfx(true);say(cur().pairs[i][0]);mp.sl=mp.sr=null;if(run.mdone.length===cur().pairs.length){run.state='ok';}}else{const was=[mp.sl,mp.sr];mp.sl=mp.sr=null;run.mist++;loseLife();sfx(false);toast(L().bad);if(!isPremF()&&S.lives<=0){closeRun();showLives();break;}}}
    renderRun();break;}
   case 'finNext':closeRun();break;
   case 'plan':plan=v;render();break;
